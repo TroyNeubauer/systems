@@ -12,7 +12,7 @@
     ../../features/i3
     # TODO: fix
     # ../../features/sway
-    ../../features/virtualbox.nix
+    # ../../features/virtualbox.nix
   ];
 
   environment.systemPackages = with pkgs; [
@@ -52,8 +52,6 @@
     extraPackages = [ pkgs.libGL ];
   };
 
-  programs.adb.enable = true;
-
   programs.nix-ld.enable = true;
 
   programs.steam = {
@@ -82,63 +80,12 @@
     enable = true;
     settings.PasswordAuthentication = true;
     extraConfig = ''
-      # ListenAddress = 10.222.0.3
-      # ListenAddress = 10.56.0.4
       ListenAddress = 0.0.0.0
     '';
   };
 
-  # TODO: move to other computer
-  services.photoprism = {
-    enable = false;
-    port = 2342;
-    originalsPath = "/var/lib/private/photoprism/originals";
-    address = "10.222.0.3";
-    settings = {
-      PHOTOPRISM_ADMIN_USER = "admin";
-      PHOTOPRISM_ADMIN_PASSWORD = "admin";
-      PHOTOPRISM_DEFAULT_LOCALE = "en";
-      PHOTOPRISM_DATABASE_DRIVER = "mysql";
-      PHOTOPRISM_DATABASE_NAME = "photoprism";
-      PHOTOPRISM_DATABASE_SERVER = "/run/mysqld/mysqld.sock";
-      PHOTOPRISM_DATABASE_USER = "photoprism";
-      PHOTOPRISM_SITE_URL = "http://tneubauer.com";
-      PHOTOPRISM_SITE_TITLE = "My PhotoPrism";
-    };
-  };
-
-  services.nginx = {
-    enable = true;
-    virtualHosts."battlestation.com" = {
-      enableACME = false;
-      forceSSL = false;
-      root = "/disks/2024_8tb/www/foxhunter/public/";
-      extraConfig = ''
-        index index.html;
-        autoindex on;
-      '';
-
-      listenAddresses = [ "10.56.0.4" ]; 
-    };
-  };
-
-  services.mysql = {
-    enable = true;
-    dataDir = "/data/mysql";
-    package = pkgs.mariadb;
-    ensureDatabases = [ "photoprism" ];
-    ensureUsers = [ {
-      name = "photoprism";
-      ensurePermissions = {
-        "photoprism.*" = "ALL PRIVILEGES";
-      };
-    } ];
-  };
-
   networking = {
     networkmanager.enable = true;
-    # Use foxhunter DNS
-    networkmanager.insertNameservers = [ "10.56.0.1" ];
 
     firewall.enable = false;
     # firewall.allowedUDPPorts = [ 51820 ];
@@ -171,22 +118,6 @@
         ];
       };
 
-      foxhunter = {
-        ips = [ "10.56.0.4/24" ];
-        listenPort = 51821;
-
-        privateKeyFile = "/etc/secrets/foxhunter-wg-private";
-        # publicKey = "YMCTQK7BK1d7V1Rt/aVLPgOqOKYpb//f8ez6HXbpty0=";
-
-        peers = [
-          {
-            publicKey = "3Z7PGFd8VsaSZnI/8aI6COKETIW5IHD+ew50DnlHRko=";
-            allowedIPs = [ "10.56.0.0/24" ];
-            endpoint = "147.182.239.30:51820";
-            persistentKeepalive = 25;
-          }
-        ];
-      };
     };
   };
 
